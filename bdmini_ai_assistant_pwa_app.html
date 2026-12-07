@@ -1,0 +1,1369 @@
+<!-- ... existing code ... -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bdmini - বাংলা ও ইংরেজি এআই অ্যাসিস্ট্যান্ট | AI Studio & PWA</title>
+    <meta name="theme-color" content="#0b0d14">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Bdmini">
+
+    <!-- Fonts & Icons with reliable fallbacks -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <style>
+        /* Self-contained layout & design system so icons & layout never break */
+        :root {
+            --bg-dark: #0b0d14;
+            --bg-sidebar: #111522;
+            --bg-card: #171c2e;
+            --bg-hover: #212840;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border-subtle: rgba(148, 163, 184, 0.16);
+            --accent-1: #3b82f6;
+            --accent-2: #a855f7;
+            --accent-3: #ec4899;
+        }
+
+        html.light-theme {
+            --bg-dark: #f8fafc;
+            --bg-sidebar: #eef2ff;
+            --bg-card: #ffffff;
+            --bg-hover: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border-subtle: rgba(15, 23, 42, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+            line-height: 1.5;
+        }
+
+        svg {
+            display: inline-block;
+            vertical-align: middle;
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .bdmini-gradient-text {
+            background: linear-gradient(90deg, #60a5fa 0%, #c084fc 50%, #f472b6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .app-shell {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 276px;
+            flex-shrink: 0;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            padding: 14px;
+            gap: 12px;
+            z-index: 40;
+            transition: transform 0.25s ease;
+        }
+
+        @media (max-width: 1023px) {
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                transform: translateX(-100%);
+                box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+        }
+
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(2px);
+            z-index: 35;
+        }
+        .sidebar-backdrop.open {
+            display: block;
+        }
+
+        /* Main Area */
+        .main-workspace {
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background: radial-gradient(circle at 20% 0%, rgba(124, 58, 237, 0.12), transparent 45%),
+                        radial-gradient(circle at 85% 15%, rgba(59, 130, 246, 0.10), transparent 40%),
+                        var(--bg-dark);
+        }
+
+        .top-header {
+            height: 60px;
+            padding: 0 14px;
+            border-bottom: 1px solid var(--border-subtle);
+            background: rgba(11, 13, 20, 0.72);
+            backdrop-filter: blur(14px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            position: relative;
+            z-index: 25;
+        }
+        html.light-theme .top-header {
+            background: rgba(248, 250, 252, 0.82);
+        }
+
+        .header-left, .header-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+        }
+
+        .icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-card);
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 13px;
+            flex-shrink: 0;
+            transition: background 0.15s ease, transform 0.15s ease;
+        }
+        .icon-btn:hover {
+            background: var(--bg-hover);
+        }
+
+        .pill-btn {
+            height: 32px;
+            padding: 0 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-card);
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
+        }
+        .pill-btn:hover {
+            background: var(--bg-hover);
+        }
+
+        .brand-trigger {
+            height: 36px;
+            padding: 0 10px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-card);
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .model-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(168, 85, 247, 0.16);
+            color: #c084fc;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+        }
+
+        /* Dropdowns & Menus */
+        .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            width: 280px;
+            max-width: calc(100vw - 24px);
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 8px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+            z-index: 60;
+        }
+        .dropdown-menu.right-align {
+            left: auto;
+            right: 0;
+        }
+
+        .menu-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 10px;
+            border-radius: 12px;
+            border: none;
+            background: transparent;
+            color: var(--text-main);
+            text-align: left;
+            cursor: pointer;
+            font-size: 12.5px;
+            transition: background 0.15s ease;
+        }
+        .menu-item:hover {
+            background: var(--bg-hover);
+        }
+
+        /* Chat Scroll Container */
+        .chat-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 16px 28px;
+        }
+
+        .center-column {
+            max-width: 820px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Welcome & Tools Grid */
+        .bdmini-logo-box {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #3b82f6, #a855f7, #ec4899);
+            padding: 2px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .bdmini-logo-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 12px;
+            background: var(--bg-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+        @media (min-width: 640px) {
+            .tools-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        .tool-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 13px;
+            text-align: left;
+            cursor: pointer;
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+        }
+        .tool-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(168, 85, 247, 0.5);
+            background: var(--bg-hover);
+        }
+
+        /* Messages */
+        .message-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 18px;
+            align-items: flex-start;
+        }
+        .message-row.user {
+            justify-content: flex-end;
+        }
+        .user-bubble {
+            max-width: 82%;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: #ffffff;
+            padding: 11px 16px;
+            border-radius: 18px 18px 4px 18px;
+            font-size: 14px;
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25);
+        }
+        .ai-bubble {
+            flex: 1;
+            min-width: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            padding: 14px 16px;
+            border-radius: 18px;
+            font-size: 14px;
+        }
+
+        .markdown-body pre {
+            background: #090c14;
+            color: #e2e8f0;
+            padding: 12px;
+            border-radius: 12px;
+            overflow-x: auto;
+            margin: 10px 0;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            font-size: 12.5px;
+        }
+        .markdown-body code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            background: rgba(148, 163, 184, 0.16);
+            padding: 1px 5px;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+        .markdown-body pre code {
+            background: transparent;
+            padding: 0;
+        }
+        .markdown-body p {
+            margin-bottom: 8px;
+        }
+        .markdown-body p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Input Composer */
+        .composer-wrap {
+            padding: 8px 14px 14px;
+            background: linear-gradient(to top, var(--bg-dark) 80%, transparent);
+        }
+        .composer-box {
+            max-width: 820px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 22px;
+            padding: 10px 12px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        }
+        .composer-box:focus-within {
+            border-color: rgba(168, 85, 247, 0.65);
+        }
+        .composer-textarea {
+            width: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: var(--text-main);
+            font-size: 14px;
+            resize: none;
+            max-height: 150px;
+            min-height: 26px;
+            font-family: inherit;
+        }
+        .composer-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 8px;
+            gap: 8px;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(4px);
+            z-index: 80;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+        .modal-card {
+            width: 100%;
+            max-width: 420px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 24px;
+            padding: 22px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+            position: relative;
+        }
+
+        /* Toast */
+        .toast-banner {
+            position: fixed;
+            bottom: 84px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+            background: #1e293b;
+            color: #ffffff;
+            border: 1px solid rgba(255,255,255,0.14);
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            z-index: 100;
+            transition: all 0.25s ease;
+            white-space: nowrap;
+        }
+        .toast-banner.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .history-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .history-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 8px 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 12.5px;
+            color: var(--text-main);
+        }
+        .history-item:hover, .history-item.active {
+            background: var(--bg-hover);
+        }
+
+        .canvas-drawer {
+            width: 420px;
+            max-width: 100%;
+            border-left: 1px solid var(--border-subtle);
+            background: var(--bg-sidebar);
+            display: flex;
+            flex-direction: column;
+            z-index: 30;
+        }
+    </style>
+</head>
+<body>
+    <!-- Shared SVG Definitions -->
+    <svg width="0" height="0" style="position:absolute;visibility:hidden;">
+        <defs>
+            <linearGradient id="bdGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#3b82f6"/>
+                <stop offset="50%" stop-color="#a855f7"/>
+                <stop offset="100%" stop-color="#ec4899"/>
+            </linearGradient>
+        </defs>
+    </svg>
+
+    <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
+
+    <div class="app-shell">
+        <!-- Left Sidebar -->
+        <aside id="sidebar" class="sidebar">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="bdmini-logo-box" style="width:34px;height:34px;border-radius:11px;">
+                        <div class="bdmini-logo-inner" style="border-radius:9px;">
+                            <svg width="18" height="18" viewBox="0 0 32 32">
+                                <path d="M16 3C16 10.18 21.82 16 29 16C21.82 16 16 21.82 16 29C16 21.82 10.18 16 3 16C10.18 16 16 10.18 16 3Z" fill="url(#bdGrad)"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="bdmini-gradient-text" style="font-weight:800;font-size:15px;line-height:1.1;">Bdmini</div>
+                        <div id="sidebarSubtitle" style="font-size:10px;color:var(--text-muted);">বাংলা ও ইংরেজি এআই</div>
+                    </div>
+                </div>
+                <button class="icon-btn" onclick="toggleSidebar(false)" title="Close">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <button onclick="startNewChat()" style="width:100%;padding:10px 12px;border-radius:14px;border:1px solid var(--border-subtle);background:var(--bg-card);color:var(--text-main);font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px;">
+                <i class="fa-solid fa-plus" style="color:#a855f7;"></i>
+                <span id="newChatLabel">নতুন চ্যাট (New Chat)</span>
+            </button>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px;">
+                <span id="historyHeading" style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;">চ্যাট হিস্ট্রি</span>
+                <button onclick="clearAllHistory()" style="border:none;background:transparent;color:#f43f5e;font-size:11px;font-weight:600;cursor:pointer;">
+                    <span id="clearAllLabel">সব মুছুন</span>
+                </button>
+            </div>
+
+            <div id="chatHistoryList" class="history-list"></div>
+
+            <div style="border-top:1px solid var(--border-subtle);padding-top:10px;display:flex;flex-direction:column;gap:6px;">
+                <button onclick="openInstallModal()" class="menu-item">
+                    <i class="fa-solid fa-mobile-screen" style="color:#60a5fa;width:16px;"></i>
+                    <span id="sidebarInstallLabel">ফোনে অ্যাপ ইনস্টল করুন</span>
+                </button>
+                <button onclick="toggleTheme()" class="menu-item">
+                    <i id="themeIcon" class="fa-solid fa-moon" style="color:#facc15;width:16px;"></i>
+                    <span id="themeText">লাইট / ডার্ক থিম</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="main-workspace">
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="icon-btn" onclick="toggleSidebar()" title="Menu">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+
+                    <div style="position:relative;">
+                        <button onclick="toggleModelMenu(event)" class="brand-trigger">
+                            <svg width="20" height="20" viewBox="0 0 32 32">
+                                <path d="M16 3C16 10.18 21.82 16 29 16C21.82 16 16 21.82 16 29C16 21.82 10.18 16 3 16C10.18 16 16 10.18 16 3Z" fill="url(#bdGrad)"/>
+                            </svg>
+                            <span>Bdmini</span>
+                            <span id="currentModelBadge" class="model-badge">3.0 Flash</span>
+                            <i class="fa-solid fa-chevron-down" style="font-size:10px;color:var(--text-muted);"></i>
+                        </button>
+
+                        <div id="modelMenu" class="dropdown-menu hidden">
+                            <button onclick="selectModelTool('chat', '3.0 Flash', 'Smart Chat / স্মার্ট চ্যাট')" class="menu-item">
+                                <i class="fa-solid fa-wand-magic-sparkles" style="color:#60a5fa;width:18px;"></i>
+                                <div>
+                                    <div style="font-weight:700;">Bdmini 3.0 Flash</div>
+                                    <div style="font-size:11px;color:var(--text-muted);">বাংলা ও ইংরেজি চ্যাট</div>
+                                </div>
+                            </button>
+                            <button onclick="selectModelTool('image-gen', 'Image Studio', 'Photo Create / ছবি তৈরি')" class="menu-item">
+                                <i class="fa-solid fa-image" style="color:#c084fc;width:18px;"></i>
+                                <div>
+                                    <div id="menuImgGen" style="font-weight:700;">ছবি তৈরি (Image Studio)</div>
+                                    <div style="font-size:11px;color:var(--text-muted);">Text to AI Photo</div>
+                                </div>
+                            </button>
+                            <button onclick="selectModelTool('image-edit', 'Photo Edit', 'Photo Editor / ফটো এডিট')" class="menu-item">
+                                <i class="fa-solid fa-sliders" style="color:#f472b6;width:18px;"></i>
+                                <div>
+                                    <div id="menuImgEdit" style="font-weight:700;">ফটো এডিট (Photo Editor)</div>
+                                    <div style="font-size:11px;color:var(--text-muted);">Edit uploaded photo</div>
+                                </div>
+                            </button>
+                            <button onclick="selectModelTool('coding', 'Code Canvas', 'Coding / কোডিং')" class="menu-item">
+                                <i class="fa-solid fa-code" style="color:#34d399;width:18px;"></i>
+                                <div>
+                                    <div id="menuCode" style="font-weight:700;">কোডিং ও প্রিভিউ (Code Canvas)</div>
+                                    <div style="font-size:11px;color:var(--text-muted);">Web & App Builder</div>
+                                </div>
+                            </button>
+                            <button onclick="selectModelTool('audio', 'AI Audio', 'Voice TTS / এআই অডিও')" class="menu-item">
+                                <i class="fa-solid fa-waveform-lines" style="color:#fbbf24;width:18px;"></i>
+                                <div>
+                                    <div id="menuAudio" style="font-weight:700;">এআই অডিও (Voice Studio)</div>
+                                    <div style="font-size:11px;color:var(--text-muted);">BN / EN Speech Generator</div>
+                                </div>
+                            </button>
+                            <button onclick="selectModelTool('video', 'Video Studio', 'Video / ভিডিও স্টুডিও')" class="menu-item">
+                                <i class="fa-solid fa-clapperboard" style="color:#fb7185;width:18px;"></i>
+                                <div>
+                                    <div id="menuVideo" style="font-weight:700;">ভিডিও স্টুডিও (Video Plan)</div>
+                                    <div style="font-size:11px;color:var(--text-muted);">Storyboard & Scenes</div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="header-right">
+                    <!-- Language Toggle (BN / EN) -->
+                    <button onclick="toggleLanguage()" class="pill-btn" title="Switch Language">
+                        <i class="fa-solid fa-language" style="color:#38bdf8;"></i>
+                        <span id="langBadge">বাংলা / EN</span>
+                    </button>
+
+                    <!-- Delete Active Chat -->
+                    <button id="headerDeleteChatBtn" onclick="deleteCurrentActiveChat()" class="pill-btn hidden" style="color:#fb7185;border-color:rgba(251,113,133,0.35);">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span id="deleteChatLabel">ডিলিট</span>
+                    </button>
+
+                    <!-- Install App -->
+                    <button onclick="openInstallModal()" class="pill-btn" style="background:linear-gradient(90deg,#4f46e5,#9333ea);color:#fff;border:none;">
+                        <i class="fa-solid fa-download"></i>
+                        <span id="installBtnLabel">অ্যাপ</span>
+                    </button>
+
+                    <!-- Gmail Login / Profile -->
+                    <div style="position:relative;">
+                        <button id="headerLoginBtn" onclick="openGmailLoginModal()" class="pill-btn">
+                            <svg width="15" height="15" viewBox="0 0 24 24">
+                                <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+                                <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+                                <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
+                                <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/>
+                            </svg>
+                            <span id="loginBtnLabel">লগইন</span>
+                        </button>
+
+                        <button id="headerProfileBtn" onclick="toggleProfileDropdown(event)" class="pill-btn hidden" style="padding:2px 8px 2px 3px;border-color:rgba(168,85,247,0.45);">
+                            <span id="headerAvatarCircle" style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#ec4899);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;">B</span>
+                            <span id="headerUserName" style="max-width:76px;overflow:hidden;text-overflow:ellipsis;">User</span>
+                            <i class="fa-solid fa-chevron-down" style="font-size:9px;color:var(--text-muted);"></i>
+                        </button>
+
+                        <div id="profileDropdown" class="dropdown-menu right-align hidden">
+                            <div style="display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--border-subtle);">
+                                <div id="dropAvatarCircle" style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#ec4899);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">B</div>
+                                <div style="min-width:0;">
+                                    <div id="dropUserName" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Bdmini User</div>
+                                    <div id="dropUserEmail" style="font-size:11px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">user@gmail.com</div>
+                                </div>
+                            </div>
+                            <div style="padding-top:8px;display:flex;flex-direction:column;gap:4px;">
+                                <button onclick="clearAllHistory()" class="menu-item">
+                                    <i class="fa-solid fa-broom" style="color:#fbbf24;width:16px;"></i>
+                                    <span id="dropClearChats">সব চ্যাট মুছুন (Clear Chats)</span>
+                                </button>
+                                <button onclick="logoutGmailUser()" class="menu-item" style="color:#fb7185;font-weight:700;">
+                                    <i class="fa-solid fa-right-from-bracket" style="width:16px;"></i>
+                                    <span id="dropLogout">লগআউট (Sign Out)</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Scrollable Chat Body -->
+            <div style="flex:1;min-height:0;display:flex;overflow:hidden;">
+                <div id="chatContainer" class="chat-scroll">
+                    <div class="center-column">
+                        <div id="welcomeScreen">
+                            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+                                <div class="bdmini-logo-box">
+                                    <div class="bdmini-logo-inner">
+                                        <svg width="24" height="24" viewBox="0 0 32 32">
+                                            <path d="M16 3C16 10.18 21.82 16 29 16C21.82 16 16 21.82 16 29C16 21.82 10.18 16 3 16C10.18 16 16 10.18 16 3Z" fill="url(#bdGrad)"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="bdmini-gradient-text" style="font-size:20px;font-weight:800;">Bdmini AI Studio</div>
+                                    <div id="welcomeSub" style="font-size:12px;color:var(--text-muted);">Bilingual AI • বাংলা ও ইংরেজি উভয় ভাষায় স্মার্ট সমাধান</div>
+                                </div>
+                            </div>
+
+                            <h1 id="welcomeGreeting" class="bdmini-gradient-text" style="font-size:30px;font-weight:800;line-height:1.15;margin-bottom:6px;">
+                                আসসালামু আলাইকুম!
+                            </h1>
+                            <p id="welcomePromptTitle" style="font-size:16px;color:var(--text-muted);font-weight:600;">
+                                আজ কী তৈরি বা সমাধান করতে চান? (Ask in Bangla or English)
+                            </p>
+
+                            <div class="tools-grid">
+                                <button onclick="quickFill('image-gen', 'একটি সুন্দর ভবিষ্যতের ঢাকা শহরের সাইবারপাঙ্ক ছবি আঁকো / Draw a futuristic Dhaka city at night')" class="tool-card">
+                                    <i class="fa-solid fa-image" style="color:#c084fc;font-size:16px;"></i>
+                                    <span style="font-weight:700;font-size:13px;">Photo Studio / ছবি আঁকা</span>
+                                    <span style="font-size:11px;color:var(--text-muted);">Generate AI images</span>
+                                </button>
+                                <button onclick="quickFill('image-edit', 'এই ছবিটির ব্যাকগ্রাউন্ড বদলে আধুনিক স্টুডিও লুক দাও / Edit this photo into a studio portrait')" class="tool-card">
+                                    <i class="fa-solid fa-wand-sparkles" style="color:#f472b6;font-size:16px;"></i>
+                                    <span style="font-weight:700;font-size:13px;">Photo Edit / ফটো এডিট</span>
+                                    <span style="font-size:11px;color:var(--text-muted);">Modify uploaded photos</span>
+                                </button>
+                                <button onclick="quickFill('coding', 'একটি সুন্দর ক্যালকুলেটর অ্যাপের HTML/JS কোড লিখে দাও / Build a modern calculator app in HTML CSS JS')" class="tool-card">
+                                    <i class="fa-solid fa-code" style="color:#34d399;font-size:16px;"></i>
+                                    <span style="font-weight:700;font-size:13px;">Coding / কোডিং</span>
+                                    <span style="font-size:11px;color:var(--text-muted);">Code & live preview</span>
+                                </button>
+                                <button onclick="quickFill('audio', 'স্বাগতম Bdmini এআই অডিও স্টুডিওতে। Welcome to Bdmini voice studio.')" class="tool-card">
+                                    <i class="fa-solid fa-volume-high" style="color:#fbbf24;font-size:16px;"></i>
+                                    <span style="font-weight:700;font-size:13px;">AI Audio / অডিও ভয়েস</span>
+                                    <span style="font-size:11px;color:var(--text-muted);">Text to speech audio</span>
+                                </button>
+                                <button onclick="quickFill('video', 'বাংলাদেশের পর্যটন নিয়ে ১ মিনিটের ইউটিউব ভিডিও স্ক্রিপ্ট ও সিন তৈরি করো / Create a 60s travel video script')" class="tool-card">
+                                    <i class="fa-solid fa-video" style="color:#fb7185;font-size:16px;"></i>
+                                    <span style="font-weight:700;font-size:13px;">Video / ভিডিও স্ক্রিপ্ট</span>
+                                    <span style="font-size:11px;color:var(--text-muted);">Scenes & storyboard</span>
+                                </button>
+                                <button onclick="quickFill('chat', 'বাংলা ও ইংরেজিতে ইমেইল লেখার ৫টি প্রফেশনাল টিপস দাও / Give 5 tips for writing clear emails in English & Bangla')" class="tool-card">
+                                    <i class="fa-solid fa-lightbulb" style="color:#38bdf8;font-size:16px;"></i>
+                                    <span style="font-weight:700;font-size:13px;">Ideas & Notes / আইডিয়া</span>
+                                    <span style="font-size:11px;color:var(--text-muted);">Smart writing & study</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="messagesList" class="hidden"></div>
+                    </div>
+                </div>
+
+                <!-- Right Live Canvas Drawer for Code -->
+                <div id="canvasDrawer" class="canvas-drawer hidden">
+                    <div style="padding:12px 14px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;">
+                        <span style="font-weight:700;font-size:13px;"><i class="fa-solid fa-laptop-code" style="color:#60a5fa;margin-right:6px;"></i>Live Preview</span>
+                        <button class="icon-btn" onclick="closeCanvasPanel()"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <iframe id="canvasIframe" style="flex:1;width:100%;border:none;background:#ffffff;" sandbox="allow-scripts allow-modals"></iframe>
+                </div>
+            </div>
+
+            <!-- Composer -->
+            <div class="composer-wrap">
+                <div class="composer-box">
+                    <div id="attachmentPreviewBar" class="hidden" style="display:flex;align-items:center;justify-content:space-between;background:var(--bg-hover);padding:6px 10px;border-radius:12px;margin-bottom:8px;">
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <img id="previewThumb" src="" alt="Preview" style="width:36px;height:36px;object-fit:cover;border-radius:8px;">
+                            <span id="previewFileName" style="font-size:12px;font-weight:600;"></span>
+                        </div>
+                        <button onclick="removeAttachment()" class="icon-btn" style="width:26px;height:26px;"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+
+                    <textarea id="promptInput" class="composer-textarea" rows="1" placeholder="বাংলা বা ইংরেজিতে লিখুন... (Type in Bangla or English)"></textarea>
+
+                    <div class="composer-footer">
+                        <div style="display:flex;align-items:center;gap:6px;">
+                        <input type="file" id="imageFileInput" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                        <button onclick="document.getElementById('imageFileInput').click()" class="icon-btn" title="Upload Photo">
+                            <i class="fa-solid fa-paperclip"></i>
+                        </button>
+                        <button id="micBtn" onclick="toggleVoiceInput()" class="icon-btn" title="Voice Input">
+                            <i class="fa-solid fa-microphone"></i>
+                        </button>
+                        <button type="button" onclick="togglePhotoEditQuickMode()" id="activeModePill" style="border:none;cursor:pointer;font-size:11px;font-weight:700;color:#c084fc;padding:4px 9px;border-radius:999px;background:rgba(168,85,247,0.16);">Smart Chat</button>
+                    </div>
+
+                    <button id="sendBtn" onclick="sendMessage()" style="width:36px;height:36px;border-radius:12px;border:none;background:linear-gradient(135deg,#3b82f6,#a855f7);color:#ffffff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="fa-solid fa-paper-plane" style="font-size:13px;"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gmail Login Modal -->
+    <div id="gmailLoginModal" class="modal-overlay">
+        <div class="modal-card">
+            <button onclick="closeGmailLoginModal()" class="icon-btn" style="position:absolute;top:14px;right:14px;">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div style="text-align:center;margin-bottom:16px;">
+                <div class="bdmini-logo-box" style="margin:0 auto 10px;">
+                    <div class="bdmini-logo-inner">
+                        <svg width="24" height="24" viewBox="0 0 32 32">
+                            <path d="M16 3C16 10.18 21.82 16 29 16C21.82 16 16 21.82 16 29C16 21.82 10.18 16 3 16C10.18 16 16 10.18 16 3Z" fill="url(#bdGrad)"/>
+                        </svg>
+                    </div>
+                </div>
+                <h3 id="loginModalTitle" class="bdmini-gradient-text" style="font-size:18px;font-weight:800;">Gmail দিয়ে লগইন (Sign in)</h3>
+                <p id="loginModalSub" style="font-size:12px;color:var(--text-muted);margin-top:4px;">আপনার নাম ও জিমেইল দিয়ে Bdmini অ্যাকাউন্ট সংযুক্ত করুন</p>
+            </div>
+
+            <form onsubmit="submitGmailLogin(event)" style="display:flex;flex-direction:column;gap:12px;">
+                <div>
+                    <label id="nameFieldLabel" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">আপনার নাম (Full Name)</label>
+                    <input type="text" id="loginNameInput" required placeholder="যেমন: Rafiq Ahmed" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--border-subtle);background:var(--bg-dark);color:var(--text-main);font-size:13px;">
+                </div>
+                <div>
+                    <label id="emailFieldLabel" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">জিমেইল (Gmail Address)</label>
+                    <input type="email" id="loginEmailInput" required placeholder="name@gmail.com" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--border-subtle);background:var(--bg-dark);color:var(--text-main);font-size:13px;">
+                </div>
+                <button type="submit" style="width:100%;padding:11px;border-radius:14px;border:none;background:linear-gradient(90deg,#3b82f6,#a855f7,#ec4899);color:#fff;font-weight:700;font-size:13px;cursor:pointer;margin-top:4px;">
+                    Continue with Gmail / লগইন করুন
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Install App Modal (Android & iPhone) -->
+    <div id="installModal" class="modal-overlay">
+        <div class="modal-card">
+            <button onclick="closeInstallModal()" class="icon-btn" style="position:absolute;top:14px;right:14px;">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3 style="font-size:17px;font-weight:800;margin-bottom:8px;" class="bdmini-gradient-text">Install Bdmini App / অ্যাপ ইনস্টল</h3>
+            <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">
+                <strong>Android (Chrome):</strong> মেনু (⋮) থেকে <em>Install app</em> বা <em>Add to Home screen</em> চাপুন।<br>
+                <strong>iPhone / iPad (Safari):</strong> নিচে <em>Share</em> আইকনে ট্যাপ করে <em>Add to Home Screen</em> সিলেক্ট করুন।
+            </p>
+            <button onclick="closeInstallModal()" style="width:100%;padding:10px;border-radius:12px;border:none;background:#4f46e5;color:#fff;font-weight:700;font-size:13px;cursor:pointer;">
+                OK / ঠিক আছে
+            </button>
+        </div>
+    </div>
+
+    <!-- Custom Delete Modal -->
+    <div id="deleteConfirmModal" class="modal-overlay">
+        <div class="modal-card" style="text-align:center;">
+            <div style="width:44px;height:44px;border-radius:50%;background:rgba(244,63,94,0.16);color:#fb7185;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:18px;">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 id="deleteModalTitle" style="font-size:16px;font-weight:800;margin-bottom:4px;">ডিলিট করবেন? (Delete?)</h3>
+            <p id="deleteModalDesc" style="font-size:12px;color:var(--text-muted);margin-bottom:16px;">এই চ্যাট স্থায়ীভাবে মুছে যাবে।</p>
+            <div style="display:flex;gap:8px;">
+                <button onclick="closeDeleteModal()" style="flex:1;padding:10px;border-radius:12px;border:1px solid var(--border-subtle);background:var(--bg-hover);color:var(--text-main);font-weight:600;font-size:12.5px;cursor:pointer;">Cancel / বাতিল</button>
+                <button id="confirmDeleteActionBtn" style="flex:1;padding:10px;border-radius:12px;border:none;background:#e11d48;color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;">Delete / ডিলিট</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastBanner" class="toast-banner"></div>
+
+    <script>
+        const apiKey = "";
+        let currentTool = 'chat';
+        let currentLang = localStorage.getItem('bdmini_lang') || 'bn'; // 'bn' or 'en'
+        let currentSessionId = null;
+        let sessions = JSON.parse(localStorage.getItem('bdmini_sessions_v3') || '[]');
+        let currentUser = JSON.parse(localStorage.getItem('bdmini_gmail_user') || 'null');
+        let attachedImageBase64 = null;
+        let attachedImageMime = 'image/png';
+        let pendingDeleteTarget = null;
+
+        function showToast(msg) {
+            const el = document.getElementById('toastBanner');
+            el.textContent = msg;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 2600);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'bn' ? 'en' : 'bn';
+            localStorage.setItem('bdmini_lang', currentLang);
+            applyLanguageUI();
+            showToast(currentLang === 'bn' ? 'বাংলা ও ইংরেজি মোড সক্রিয়' : 'Bilingual (EN / BN) mode active');
+        }
+
+        function applyLanguageUI() {
+            const isEn = currentLang === 'en';
+            document.getElementById('langBadge').textContent = isEn ? 'EN / বাংলা' : 'বাংলা / EN';
+            document.getElementById('newChatLabel').textContent = isEn ? 'New Chat / নতুন চ্যাট' : 'নতুন চ্যাট (New Chat)';
+            document.getElementById('historyHeading').textContent = isEn ? 'Chat History' : 'চ্যাট হিস্ট্রি';
+            document.getElementById('clearAllLabel').textContent = isEn ? 'Clear All' : 'সব মুছুন';
+            document.getElementById('sidebarInstallLabel').textContent = isEn ? 'Install Mobile App' : 'ফোনে অ্যাপ ইনস্টল করুন';
+            document.getElementById('installBtnLabel').textContent = isEn ? 'App' : 'অ্যাপ';
+            document.getElementById('deleteChatLabel').textContent = isEn ? 'Delete' : 'ডিলিট';
+            document.getElementById('loginBtnLabel').textContent = isEn ? 'Gmail Login' : 'লগইন';
+            document.getElementById('welcomePromptTitle').textContent = isEn
+                ? 'What would you like to create today? (English & Bangla)'
+                : 'আজ কী তৈরি বা সমাধান করতে চান? (বাংলা ও ইংরেজি উভয় ভাষায়)';
+            document.getElementById('promptInput').placeholder = isEn
+                ? 'Message Bdmini in English or Bangla...'
+                : 'বাংলা বা ইংরেজিতে লিখুন... (Type in Bangla or English)';
+            updateAuthUI();
+        }
+
+        function toggleSidebar(forceState) {
+            const sb = document.getElementById('sidebar');
+            const bd = document.getElementById('sidebarBackdrop');
+            const open = typeof forceState === 'boolean' ? forceState : !sb.classList.contains('open');
+            sb.classList.toggle('open', open);
+            bd.classList.toggle('open', open);
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('light-theme');
+            const isLight = document.documentElement.classList.contains('light-theme');
+            document.getElementById('themeIcon').className = isLight ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        }
+
+        function toggleModelMenu(e) {
+            if (e) e.stopPropagation();
+            document.getElementById('modelMenu').classList.toggle('hidden');
+        }
+
+        function selectModelTool(tool, badge, label) {
+            currentTool = tool;
+            document.getElementById('currentModelBadge').textContent = badge;
+            document.getElementById('activeModePill').textContent = label;
+            document.getElementById('modelMenu').classList.add('hidden');
+            showToast(`${label} selected`);
+        }
+
+        function togglePhotoEditQuickMode() {
+            if (currentTool === 'image-edit') {
+                selectModelTool('chat', '3.0 Flash', 'Smart Chat');
+            } else {
+                selectModelTool('image-edit', 'Photo Edit', 'Photo Edit / ফটো এডিট');
+            }
+        }
+
+        function quickFill(tool, promptText) {
+            currentTool = tool;
+            const input = document.getElementById('promptInput');
+            input.value = promptText;
+            autoResizeTextarea(input);
+            input.focus();
+        }
+
+        function autoResizeTextarea(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 150) + 'px';
+        }
+
+        document.getElementById('promptInput').addEventListener('input', function () {
+            autoResizeTextarea(this);
+        });
+
+        document.getElementById('promptInput').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#modelMenu') && !e.target.closest('.brand-trigger')) {
+                document.getElementById('modelMenu').classList.add('hidden');
+            }
+            if (!e.target.closest('#profileDropdown') && !e.target.closest('#headerProfileBtn')) {
+                document.getElementById('profileDropdown').classList.add('hidden');
+            }
+        });
+
+        // Auth & Logout
+        function updateAuthUI() {
+            const loginBtn = document.getElementById('headerLoginBtn');
+            const profileBtn = document.getElementById('headerProfileBtn');
+            const greetEl = document.getElementById('welcomeGreeting');
+
+            if (currentUser && currentUser.email) {
+                loginBtn.classList.add('hidden');
+                profileBtn.classList.remove('hidden');
+                const initial = (currentUser.name || currentUser.email)[0].toUpperCase();
+                document.getElementById('headerAvatarCircle').textContent = initial;
+                document.getElementById('headerUserName').textContent = currentUser.name;
+                document.getElementById('dropAvatarCircle').textContent = initial;
+                document.getElementById('dropUserName').textContent = currentUser.name;
+                document.getElementById('dropUserEmail').textContent = currentUser.email;
+                greetEl.textContent = currentLang === 'en'
+                    ? `Hello, ${currentUser.name.split(' ')[0]}!`
+                    : `আসসালামু আলাইকুম, ${currentUser.name.split(' ')[0]}!`;
+            } else {
+                loginBtn.classList.remove('hidden');
+                profileBtn.classList.add('hidden');
+                greetEl.textContent = currentLang === 'en' ? 'Welcome to Bdmini!' : 'আসসালামু আলাইকুম!';
+            }
+        }
+
+        function openGmailLoginModal() {
+            document.getElementById('gmailLoginModal').classList.add('open');
+        }
+        function closeGmailLoginModal() {
+            document.getElementById('gmailLoginModal').classList.remove('open');
+        }
+        function submitGmailLogin(e) {
+            e.preventDefault();
+            const name = document.getElementById('loginNameInput').value.trim();
+            const email = document.getElementById('loginEmailInput').value.trim();
+            currentUser = { name, email };
+            localStorage.setItem('bdmini_gmail_user', JSON.stringify(currentUser));
+            updateAuthUI();
+            closeGmailLoginModal();
+            showToast(`Signed in as ${name}`);
+        }
+        function toggleProfileDropdown(e) {
+            e.stopPropagation();
+            document.getElementById('profileDropdown').classList.toggle('hidden');
+        }
+        function logoutGmailUser() {
+            currentUser = null;
+            localStorage.removeItem('bdmini_gmail_user');
+            document.getElementById('profileDropdown').classList.add('hidden');
+            updateAuthUI();
+            showToast('Logged out / লগআউট সম্পন্ন');
+        }
+
+        // Install Modal
+        function openInstallModal() {
+            document.getElementById('installModal').classList.add('open');
+        }
+        function closeInstallModal() {
+            document.getElementById('installModal').classList.remove('open');
+        }
+
+        // Image Attachment
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            attachedImageMime = file.type || 'image/png';
+            const reader = new FileReader();
+            reader.onload = () => {
+                const res = reader.result;
+                attachedImageBase64 = res.split(',')[1];
+                document.getElementById('previewThumb').src = res;
+                document.getElementById('previewFileName').textContent = file.name;
+                document.getElementById('attachmentPreviewBar').classList.remove('hidden');
+                // Automatically switch to Photo Edit mode when a user attaches an image
+                if (currentTool === 'chat') {
+                    selectModelTool('image-edit', 'Photo Edit', 'Photo Edit / ফটো এডিট');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+        function removeAttachment() {
+            attachedImageBase64 = null;
+            document.getElementById('imageFileInput').value = '';
+            document.getElementById('attachmentPreviewBar').classList.add('hidden');
+        }
+
+        // Voice Input
+        function toggleVoiceInput() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showToast('Voice input not supported in this browser');
+                return;
+            }
+            const rec = new SpeechRecognition();
+            rec.lang = currentLang === 'en' ? 'en-US' : 'bn-BD';
+            rec.onresult = (ev) => {
+                const transcript = ev.results[0][0].transcript;
+                const input = document.getElementById('promptInput');
+                input.value = (input.value ? input.value + ' ' : '') + transcript;
+                autoResizeTextarea(input);
+            };
+            rec.start();
+            showToast(currentLang === 'en' ? 'Listening...' : 'কথা বলুন...');
+        }
+
+        // Chat Sessions & Delete
+        function saveSessions() {
+            try {
+                const slim = sessions.slice(0, 15).map(s => ({
+                    id: s.id,
+                    title: s.title,
+                    messages: s.messages.map(m => ({ role: m.role, text: m.text }))
+                }));
+                localStorage.setItem('bdmini_sessions_v3', JSON.stringify(slim));
+            } catch (err) {}
+            renderHistoryList();
+            updateHeaderDeleteBtn();
+        }
+
+        function updateHeaderDeleteBtn() {
+            const btn = document.getElementById('headerDeleteChatBtn');
+            btn.classList.toggle('hidden', !currentSessionId);
+        }
+
+        function renderHistoryList() {
+            const list = document.getElementById('chatHistoryList');
+            list.innerHTML = '';
+            if (!sessions.length) {
+                list.innerHTML = `<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:16px 6px;">No chats yet / কোনো চ্যাট নেই</div>`;
+                return;
+            }
+            sessions.forEach(s => {
+                const row = document.createElement('div');
+                row.className = 'history-item' + (s.id === currentSessionId ? ' active' : '');
+                row.onclick = () => loadSession(s.id);
+                row.innerHTML = `
+                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">${escapeHtml(s.title)}</span>
+                    <button onclick="deleteSession(event, '${s.id}')" style="border:none;background:transparent;color:#fb7185;cursor:pointer;padding:4px;" title="Delete">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function startNewChat() {
+            currentSessionId = null;
+            document.getElementById('welcomeScreen').classList.remove('hidden');
+            const list = document.getElementById('messagesList');
+            list.classList.add('hidden');
+            list.innerHTML = '';
+            removeAttachment();
+            closeCanvasPanel();
+            renderHistoryList();
+            updateHeaderDeleteBtn();
+            if (window.innerWidth < 1024) toggleSidebar(false);
+        }
+
+        function loadSession(id) {
+            const s = sessions.find(x => x.id === id);
+            if (!s) return;
+            currentSessionId = id;
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            const list = document.getElementById('messagesList');
+            list.classList.remove('hidden');
+            list.innerHTML = '';
+            s.messages.forEach(m => appendMessageUI(m));
+            renderHistoryList();
+            updateHeaderDeleteBtn();
+            if (window.innerWidth < 1024) toggleSidebar(false);
+        }
+
+        function deleteSession(e, id) {
+            e.stopPropagation();
+            openDeleteModal(id, 'Delete Chat? / চ্যাট ডিলিট করবেন?', 'This chat will be permanently removed.');
+        }
+
+        function deleteCurrentActiveChat() {
+            if (!currentSessionId) return;
+            openDeleteModal(currentSessionId, 'Delete Current Chat?', 'All messages in this chat will be deleted.');
+        }
+
+        function clearAllHistory() {
+            document.getElementById('profileDropdown').classList.add('hidden');
+            if (!sessions.length) return;
+            openDeleteModal('all', 'Clear All Chats? / সব চ্যাট মুছবেন?', 'All saved chat history will be deleted.');
+        }
+
+        function openDeleteModal(target, title, desc) {
+            pendingDeleteTarget = target;
+            document.getElementById('deleteModalTitle').textContent = title;
+            document.getElementById('deleteModalDesc').textContent = desc;
+            document.getElementById('deleteConfirmModal').classList.add('open');
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteTarget = null;
+            document.getElementById('deleteConfirmModal').classList.remove('open');
+        }
+
+        document.getElementById('confirmDeleteActionBtn').addEventListener('click', () => {
+            if (pendingDeleteTarget === 'all') {
+                sessions = [];
+                saveSessions();
+                startNewChat();
+                showToast('All chats deleted');
+            } else if (pendingDeleteTarget) {
+                const id = pendingDeleteTarget;
+                sessions = sessions.filter(s => s.id !== id);
+                saveSessions();
+                if (currentSessionId === id) startNewChat();
+                showToast('Chat deleted');
+            }
+            closeDeleteModal();
+        });
+
+        // Canvas Preview
+        function openCanvasWithHtml(htmlCode) {
+            const drawer = document.getElementById('canvasDrawer');
+            drawer.classList.remove('hidden');
+            document.getElementById('canvasIframe').srcdoc = htmlCode;
+        }
+        function closeCanvasPanel() {
+            document.getElementById('canvasDrawer').classList.add('hidden');
+        }
+
+        function appendMessageUI(msg) {
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            const list = document.getElementById('messagesList');
+            list.classList.remove('hidden');
+
+            const row = document.createElement('div');
+            row.className = 'message-row ' + (msg.role === 'user' ? 'user' : 'ai');
+
+            if (msg.role === 'user') {
+                row.innerHTML = `<div class="user-bubble">${escapeHtml(msg.text)}</div>`;
+            } else {
+                const parsedHtml = (typeof marked !== 'undefined') ? marked.parse(msg.text || '') : escapeHtml(msg.text || '');
+                let extraHtml = '';
+                if (msg.generatedImage) {
+                    extraHtml += `<img src="${msg.generatedImage}" alt="Generated AI" style="max-width:100%;border-radius:14px;margin-top:10px;display:block;">`;
+                }
+                row.innerHTML = `
+                    <div class="bdmini-logo-box" style="width:32px;height:32px;border-radius:10px;margin-top:2px;">
+                        <div class="bdmini-logo-inner" style="border-radius:8px;">
+                            <svg width="16" height="16" viewBox="0 0 32 32">
+                                <path d="M16 3C16 10.18 21.82 16 29 16C21.82 16 16 21.82 16 29C16 21.82 10.18 16 3 16C10.18 16 16 10.18 16 3Z" fill="url(#bdGrad)"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="ai-bubble">
+                        <div class="markdown-body">${parsedHtml}</div>
+                        ${extraHtml}
+                    </div>
+                `;
+
+                const htmlMatch = (msg.text || '').match(/```html([\s\S]*?)```/i);
+                if (htmlMatch && htmlMatch[1]) {
+                    openCanvasWithHtml(htmlMatch[1].trim());
+                }
+            }
+
+            list.appendChild(row);
+            const scroller = document.getElementById('chatContainer');
+            scroller.scrollTop = scroller.scrollHeight;
+        }
+
+        async function callGeminiWithRetry(model, payload, maxRetries = 3) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return await res.json();
+                } catch (err) {
+                    if (attempt === maxRetries) throw err;
+                    await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
+                }
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('promptInput');
+            const text = input.value.trim();
+            if (!text && !attachedImageBase64) return;
+
+            if (!currentSessionId) {
+                currentSessionId = 'chat_' + Date.now();
+                sessions.unshift({
+                    id: currentSessionId,
+                    title: text.slice(0, 36) || 'New Chat',
+                    messages: []
+                });
+            }
+            const session = sessions.find(s => s.id === currentSessionId);
+
+            const userMsg = { role: 'user', text };
+            session.messages.push(userMsg);
+            appendMessageUI(userMsg);
+            saveSessions();
+
+            const savedImgB64 = attachedImageBase64;
+            const savedImgMime = attachedImageMime;
+            input.value = '';
+            autoResizeTextarea(input);
+            removeAttachment();
+
+            const sendBtn = document.getElementById('sendBtn');
+            sendBtn.disabled = true;
+
+            try {
+                const editKeywords = /(edit|modify|change|color|colour|cloth|outfit|dress|shirt|face|background|remove|add|style|এডিট|পরিবর্তন|রঙ|রং|পোশাক|চেহারা|ব্যাকগ্রাউন্ড|ছবি)/i;
+                const shouldEditPhoto = Boolean(savedImgB64) && (
+                    currentTool === 'image-edit' ||
+                    currentTool === 'image-gen' ||
+                    editKeywords.test(text || '')
+                );
+
+                if (shouldEditPhoto || currentTool === 'image-gen') {
+                    const instructionText = savedImgB64
+                        ? `Edit this uploaded photo following this instruction carefully: ${text || 'Enhance this photo cleanly'}. Preserve identity and facial features unless explicitly asked to change them.`
+                        : text;
+                    const parts = [{ text: instructionText }];
+                    if (savedImgB64) {
+                        parts.push({ inlineData: { mimeType: savedImgMime, data: savedImgB64 } });
+                    }
+                    const imgRes = await callGeminiWithRetry('gemini-3.1-flash-image', {
+                        contents: [{ role: 'user', parts }],
+                        generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+                    });
+                    const imgPart = imgRes?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+                    const replyText = imgRes?.candidates?.[0]?.content?.parts?.find(p => p.text)?.text ||
+                        (imgPart
+                            ? (currentLang === 'en' ? 'Here is your edited image:' : 'আপনার এডিট করা ছবি নিচে দেওয়া হলো:')
+                            : (currentLang === 'en' ? 'Could not generate an image for this prompt. Try describing the edit clearly.' : 'এই প্রম্পটে ছবি তৈরি করা যায়নি। এডিটের বিষয়টি আরেকটু পরিষ্কার করে লিখুন।'));
+                    const imgUrl = imgPart ? `data:${imgPart.inlineData.mimeType};base64,${imgPart.inlineData.data}` : null;
+                    const aiMsg = { role: 'ai', text: replyText, generatedImage: imgUrl };
+                    session.messages.push(aiMsg);
+                    appendMessageUI(aiMsg);
+                } else {
+                    const parts = [];
+                    if (savedImgB64) {
+                        parts.push({ inlineData: { mimeType: savedImgMime, data: savedImgB64 } });
+                    }
+                    parts.push({ text });
+
+                    const sysPrompt = "You are Bdmini, a helpful bilingual AI assistant supporting both Bengali (Bangla) and English fluently. Respond in the user's language or both clearly when helpful.";
+                    const data = await callGeminiWithRetry('gemini-3-flash-preview', {
+                        systemInstruction: { parts: [{ text: sysPrompt }] },
+                        contents: [{ role: 'user', parts }]
+                    });
+                    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'No response received.';
+                    const aiMsg = { role: 'ai', text: reply };
+                    session.messages.push(aiMsg);
+                    appendMessageUI(aiMsg);
+                }
+                saveSessions();
+            } catch (err) {
+                const errMsg = {
+                    role: 'ai',
+                    text: currentLang === 'en'
+                        ? `Could not connect right now (${err.message}). Please try again.`
+                        : `এই মুহূর্তে সংযোগ করা যায়নি (${err.message})। অনুগ্রহ করে আবার চেষ্টা করুন।`
+                };
+                appendMessageUI(errMsg);
+            } finally {
+                sendBtn.disabled = false;
+            }
+        }
+
+        applyLanguageUI();
+        renderHistoryList();
+        updateHeaderDeleteBtn();
+    </script>
+</body>
+</html>
